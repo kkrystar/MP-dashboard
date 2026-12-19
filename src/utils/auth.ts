@@ -1,4 +1,4 @@
-const PASSWORD_HASH = 'YOUR_SHA256_HASH_HERE'
+const PASSWORD_HASH = '36c985fb62aa10f9e9f1fc4a562791962f9c1a713ab118fbd01a551e56339257'
 
 export async function hashPassword(password: string): Promise<string> {
   const encoder = new TextEncoder()
