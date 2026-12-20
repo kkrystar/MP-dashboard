@@ -3,7 +3,6 @@ import { Routes, Route, NavLink, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Cpu,
-  Wallet,
   Code2,
   BookOpen,
   Calendar,
@@ -25,7 +24,6 @@ import { exportData, importData } from './utils/exportImport'
 import { getSampleData } from './utils/sampleData'
 import Dashboard from './components/Dashboard'
 import Components from './components/Components'
-import Accounting from './components/Accounting'
 import CodeEditor from './components/CodeEditor'
 import Records from './components/Records'
 import CalendarView from './components/Calendar'
@@ -49,7 +47,6 @@ export function useApp() {
 const navItems = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
   { path: '/componenty', label: 'Komponenty', icon: Cpu },
-  { path: '/ucetnictvi', label: 'Účetnictví', icon: Wallet },
   { path: '/kod', label: 'Kód', icon: Code2 },
   { path: '/zaznamy', label: 'Záznamy', icon: BookOpen },
   { path: '/kalendar', label: 'Kalendář', icon: Calendar },
@@ -356,8 +353,7 @@ export default function App() {
   const loadData = async () => {
     const loaded = await getAppData()
     const isEmpty =
-      loaded.components.length === 0 &&
-      loaded.purchases.length === 0 &&
+      loaded.componentLists.every((l) => l.components.length === 0) &&
       loaded.codeFiles.length === 0 &&
       loaded.records.length === 0 &&
       loaded.calendarEvents.length === 0 &&
@@ -446,7 +442,6 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/componenty" element={<Components />} />
-          <Route path="/ucetnictvi" element={<Accounting />} />
           <Route path="/kod" element={<CodeEditor />} />
           <Route path="/zaznamy" element={<Records />} />
           <Route path="/kalendar" element={<CalendarView />} />

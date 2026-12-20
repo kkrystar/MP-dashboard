@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
-import type { AppData } from '../types'
+import type { AppData, Component, ComponentList } from '../types'
 import { emptyAppData } from '../types'
 
 interface MPDashboardDB extends DBSchema {
@@ -29,7 +29,31 @@ function getDB() {
 export async function getAppData(): Promise<AppData> {
   const db = await getDB()
   const data = await db.get('data', DATA_KEY)
-  return data ?? { ...emptyAppData }
+  if (!data) return { ...emptyAppData }
+
+  const legacy = data as AppData & { components?: Component[] }
+  if (!Array.isArray(legacy.componentLists) && Array.isArray(legacy.components)) {
+    const now = Date.now()
+    const list: ComponentList = {
+      id: crypto.randomUUID(),
+      name: 'Hlavní',
+      components: legacy.components,
+      createdAt: now,
+      updatedAt: now,
+    }
+    const migrated: AppData = {
+      componentLists: [list],
+      activeListId: list.id,
+      codeFiles: legacy.codeFiles ?? [],
+      records: legacy.records ?? [],
+      calendarEvents: legacy.calendarEvents ?? [],
+      todos: legacy.todos ?? [],
+    }
+    await saveAppData(migrated)
+    return migrated
+  }
+
+  return data
 }
 
 export async function saveAppData(data: AppData): Promise<void> {

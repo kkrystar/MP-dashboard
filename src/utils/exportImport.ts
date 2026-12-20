@@ -37,8 +37,7 @@ function validateAppData(data: unknown): data is AppData {
   if (typeof data !== 'object' || data === null) return false
   const d = data as Record<string, unknown>
   return (
-    Array.isArray(d.components) &&
-    Array.isArray(d.purchases) &&
+    Array.isArray(d.componentLists) &&
     Array.isArray(d.codeFiles) &&
     Array.isArray(d.records) &&
     Array.isArray(d.calendarEvents) &&
