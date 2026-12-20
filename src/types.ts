@@ -1,4 +1,10 @@
-export type ComponentStatus = 'objednáno' | 'mám' | 'zapojeno' | 'otestováno' | 'problém'
+export type ComponentStatus =
+  | 'neobjednáno'
+  | 'objednáno'
+  | 'mám'
+  | 'zapojeno'
+  | 'otestováno'
+  | 'problém'
 
 export interface Component {
   id: string
@@ -13,13 +19,12 @@ export interface Component {
   updatedAt: number
 }
 
-export interface Purchase {
+export interface ComponentList {
   id: string
   name: string
-  amount: number
-  date: number
-  receiptImage?: string
+  components: Component[]
   createdAt: number
+  updatedAt: number
 }
 
 export interface CodeFile {
@@ -62,8 +67,8 @@ export interface TodoItem {
 }
 
 export interface AppData {
-  components: Component[]
-  purchases: Purchase[]
+  componentLists: ComponentList[]
+  activeListId: string | null
   codeFiles: CodeFile[]
   records: Record[]
   calendarEvents: CalendarEvent[]
@@ -71,8 +76,8 @@ export interface AppData {
 }
 
 export const emptyAppData: AppData = {
-  components: [],
-  purchases: [],
+  componentLists: [],
+  activeListId: null,
   codeFiles: [],
   records: [],
   calendarEvents: [],

@@ -6,8 +6,7 @@ Postaveno na React + TypeScript + Vite, hostuje se jako statický web na GitHub 
 ## Funkce
 
 - **Dashboard** — celkový progress, poslední aktivita, blížící se termíny
-- **Komponenty** — seznam součástek se stavy (objednáno/mám/zapojeno/otestováno/problém), cenami, odkazy
-- **Účetnictví** — nákupy s fotografiemi účtenek (IndexedDB), srovnání nákladů
+- **Komponenty** — více pojmenovaných variantních seznamů (přepínání, vytváření, mazání), stavy (neobjednáno/objednáno/mám/zapojeno/otestováno/problém), ceny, odkazy, filtry
 - **Kód projektu** — editor kódu (CodeMirror) s spouštěním Pythonu přes Pyodide
 - **Záznamy** — textový deník s vyhledáváním
 - **Kalendář** — měsíční zobrazení událostí (úkoly, zásilky, milestony)

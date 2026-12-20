@@ -137,6 +137,7 @@ textarea:focus {
 .badge-info { background: var(--info); color: #000; }
 .badge-secondary { background: var(--bg-tertiary); color: var(--text-primary); }
 
+.status-neobjednáno { background: var(--text-secondary); color: white; }
 .status-objednáno { background: var(--info); color: #000; }
 .status-mám { background: var(--warning); color: #000; }
 .status-zapojeno { background: var(--accent); color: white; }

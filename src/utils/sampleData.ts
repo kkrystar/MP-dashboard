@@ -1,4 +1,4 @@
-import type { AppData, Component, TodoItem, CalendarEvent } from '../types'
+import type { AppData, Component, ComponentList, TodoItem, CalendarEvent } from '../types'
 
 const now = Date.now()
 const day = 24 * 60 * 60 * 1000
@@ -40,6 +40,14 @@ export function getSampleData(): AppData {
       updatedAt: now - 1 * day,
     },
   ]
+
+  const list: ComponentList = {
+    id: 'list-1',
+    name: 'Hlavní varianta',
+    components,
+    createdAt: now - 5 * day,
+    updatedAt: now - 1 * day,
+  }
 
   const todos: TodoItem[] = [
     {
@@ -96,8 +104,8 @@ export function getSampleData(): AppData {
   ]
 
   return {
-    components,
-    purchases: [],
+    componentLists: [list],
+    activeListId: list.id,
     codeFiles: [
       {
         id: 'code-1',

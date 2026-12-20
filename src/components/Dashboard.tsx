@@ -1,10 +1,11 @@
 import { useMemo } from 'react'
 import { useApp } from '../App'
-import { CheckCircle2, Clock, AlertCircle, TrendingUp, Calendar, ArrowRight } from 'lucide-react'
+import { CheckCircle2, Clock, AlertCircle, TrendingUp, Calendar, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { ComponentStatus } from '../types'
 
 const statusProgress: Record<ComponentStatus, number> = {
+  neobjednáno: 0,
   objednáno: 0.25,
   mám: 0.5,
   zapojeno: 0.75,
@@ -15,12 +16,16 @@ const statusProgress: Record<ComponentStatus, number> = {
 export default function Dashboard() {
   const { data } = useApp()
 
+  const activeList =
+    data.componentLists.find((l) => l.id === data.activeListId) ?? data.componentLists[0]
+  const components = activeList?.components ?? []
+
   const stats = useMemo(() => {
-    const totalComponents = data.components.length
-    const completedComponents = data.components.filter((c) => c.status === 'otestováno').length
+    const totalComponents = components.length
+    const completedComponents = components.filter((c) => c.status === 'otestováno').length
     const componentProgress =
       totalComponents > 0
-        ? data.components.reduce((sum, c) => sum + statusProgress[c.status], 0) / totalComponents
+        ? components.reduce((sum, c) => sum + statusProgress[c.status], 0) / totalComponents
         : 0
 
     const totalTodos = data.todos.length
@@ -35,23 +40,20 @@ export default function Dashboard() {
       completedComponents,
       totalTodos,
       completedTodos,
-      totalSpent: data.purchases.reduce((sum, p) => sum + p.amount, 0),
-      totalComponentsCost: data.components.reduce(
-        (sum, c) => sum + c.price * (c.quantity ?? 1),
-        0,
-      ),
     }
-  }, [data])
+  }, [components, data.todos])
 
   const recentActivity = useMemo(() => {
     const activities: { date: number; label: string; type: string; link: string }[] = []
 
-    data.components.forEach((c) => {
-      activities.push({
-        date: c.updatedAt,
-        label: `Komponenta: ${c.name}`,
-        type: 'Komponenta',
-        link: '/componenty',
+    data.componentLists.forEach((list) => {
+      list.components.forEach((c) => {
+        activities.push({
+          date: c.updatedAt,
+          label: `Komponenta: ${c.name} (${list.name})`,
+          type: 'Komponenta',
+          link: '/componenty',
+        })
       })
     })
     data.records.forEach((r) => {
@@ -147,7 +149,7 @@ export default function Dashboard() {
             <span style={{ fontSize: 18, color: 'var(--text-secondary)' }}> / {stats.totalComponents}</span>
           </div>
           <div style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: 4 }}>
-            otestováno
+            otestováno{activeList ? ` · ${activeList.name}` : ''}
           </div>
         </div>
 
@@ -246,56 +248,24 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="grid-2">
-        <div className="card">
-          <h2 style={{ fontSize: 18, marginBottom: 12 }}>Finance</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span className="text-secondary">Utraceno celkem:</span>
-              <strong>{stats.totalSpent.toLocaleString('cs-CZ')} Kč</strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span className="text-secondary">Hodnota komponent:</span>
-              <strong>{stats.totalComponentsCost.toLocaleString('cs-CZ')} Kč</strong>
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                paddingTop: 8,
-                borderTop: '1px solid var(--border)',
-              }}
-            >
-              <span>Rozdíl:</span>
-              <strong style={{ color: stats.totalSpent > stats.totalComponentsCost ? 'var(--warning)' : 'var(--success)' }}>
-                {(stats.totalSpent - stats.totalComponentsCost).toLocaleString('cs-CZ')} Kč
-              </strong>
-            </div>
-          </div>
-          <Link to="/ucetnictvi" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 12, color: 'var(--accent)', textDecoration: 'none', fontSize: 14 }}>
-            Zobrazit účetnictví <ArrowRight size={14} />
+      <div className="card">
+        <h2 style={{ fontSize: 18, marginBottom: 12 }}>Rychlé akce</h2>
+        <div className="grid-3">
+          <Link to="/componenty" style={{ textDecoration: 'none' }}>
+            <button className="btn-secondary" style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Plus size={16} /> Přidat komponentu
+            </button>
           </Link>
-        </div>
-
-        <div className="card">
-          <h2 style={{ fontSize: 18, marginBottom: 12 }}>Rychlé akce</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <Link to="/componenty" style={{ textDecoration: 'none' }}>
-              <button className="btn-secondary" style={{ width: '100%', textAlign: 'left' }}>
-                + Přidat komponentu
-              </button>
-            </Link>
-            <Link to="/todo" style={{ textDecoration: 'none' }}>
-              <button className="btn-secondary" style={{ width: '100%', textAlign: 'left' }}>
-                + Přidat úkol
-              </button>
-            </Link>
-            <Link to="/kalendar" style={{ textDecoration: 'none' }}>
-              <button className="btn-secondary" style={{ width: '100%', textAlign: 'left' }}>
-                + Přidat událost
-              </button>
-            </Link>
-          </div>
+          <Link to="/todo" style={{ textDecoration: 'none' }}>
+            <button className="btn-secondary" style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Plus size={16} /> Přidat úkol
+            </button>
+          </Link>
+          <Link to="/kalendar" style={{ textDecoration: 'none' }}>
+            <button className="btn-secondary" style={{ width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Plus size={16} /> Přidat událost
+            </button>
+          </Link>
         </div>
       </div>
     </div>
